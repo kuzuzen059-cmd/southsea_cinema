@@ -78,7 +78,7 @@ class _MovieListingState extends State<MovieListing> {
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [
                   Text(
-                    'Tickets (£${widget.movie.ticketPrice.toStringAsFixed(2)} each)',
+                    'Tickets (${widget.movie.formattedPrice} each)',
                     style:
                         const TextStyle(color: cinemaFontWhite, fontSize: 15),
                   ),
