@@ -28,15 +28,14 @@ void main() {
     });
 
     testWidgets(
-      'Tapping BOOK NOW navigates to MovieListing and updates order feedback',
+      'Tapping BOOK NOW navigates to MovieListing, updates feedback, and opens second film with fresh state',
       (WidgetTester tester) async {
         await tester.pumpWidget(const SouthseaCinemaApp());
 
-        // Tap the first film's BOOK NOW button and wait for navigation to finish
+        // 1. Open first film (The Amazing Spider-Man)
         await tester.tap(find.text('BOOK NOW').first);
         await tester.pumpAndSettle();
 
-        // Verify MovieListing displays the selected film's details
         expect(find.byType(MovieListing), findsOneWidget);
         expect(
           find.text('THE AMAZING SPIDER-MAN (2012) (12A)'),
@@ -44,20 +43,44 @@ void main() {
         );
         expect(find.text('Tickets (£6.00 each)'), findsOneWidget);
 
-        // Select 2 tickets from the dropdown
+        // 2. Select 2 tickets and add to order
         await tester.tap(find.byType(DropdownMenu<int>));
         await tester.pumpAndSettle();
         await tester.tap(find.text('2').last);
         await tester.pumpAndSettle();
 
-        // Scroll Add to order into the 800x600 test viewport and tap it
         await tester.ensureVisible(find.text('Add to order'));
         await tester.pumpAndSettle();
         await tester.tap(find.text('Add to order'));
         await tester.pump();
 
-        // Verify booking feedback updates on screen
         expect(find.text('Added 2 tickets to the order'), findsOneWidget);
+
+        // 3. Navigate back to HomeView (simulating browser/system back)
+        final NavigatorState navigator = tester.state(
+          find.byType(Navigator),
+        );
+        navigator.pop();
+        await tester.pumpAndSettle();
+
+        expect(find.byType(HomeView), findsOneWidget);
+
+        // 4. Open second film (The Amazing Spider-Man 2)
+        await tester.ensureVisible(find.text('BOOK NOW').last);
+        await tester.pumpAndSettle();
+        await tester.tap(find.text('BOOK NOW').last);
+        await tester.pumpAndSettle();
+
+        // 5. Verify second film details and fresh booking feedback
+        expect(find.byType(MovieListing), findsOneWidget);
+        expect(
+          find.text('THE AMAZING SPIDER-MAN 2 (2014) (12A)'),
+          findsOneWidget,
+        );
+        expect(find.text('Saturday 21 Nov 2026 20:00'), findsOneWidget);
+        expect(find.text('Tickets (£6.00 each)'), findsOneWidget);
+        expect(find.text('Added 2 tickets to the order'), findsNothing);
+        expect(find.textContaining('Added'), findsNothing);
       },
     );
   });
