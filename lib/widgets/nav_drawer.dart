@@ -4,28 +4,35 @@ import 'package:southsea_cinema/constants.dart';
 class NavDrawer extends StatelessWidget {
   const NavDrawer({super.key});
 
+  void _navigateTo(BuildContext context, String targetRoute) {
+    final NavigatorState navigator = Navigator.of(context);
+    final ModalRoute<dynamic>? modalRoute = ModalRoute.of(context);
+    final String currentRoute = modalRoute?.settings.name ?? '';
+
+    navigator.pop();
+
+    if (currentRoute != targetRoute) {
+      navigator.pushNamed(targetRoute);
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
     return Drawer(
-      backgroundColor: cinemaBackground,
+      backgroundColor: cinemaSurface,
       child: SafeArea(
         child: ListView(
           padding: EdgeInsets.zero,
           children: [
-            Container(
-              height: 60,
-              padding: const EdgeInsets.symmetric(horizontal: 16.0),
-              color: cinemaSurface,
+            Padding(
+              padding: const EdgeInsets.symmetric(
+                horizontal: 16.0,
+                vertical: 12.0,
+              ),
               child: Row(
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [
-                  const Expanded(
-                    child: Text(
-                      appTitle,
-                      style: cinemaHeaderStyle,
-                      overflow: TextOverflow.ellipsis,
-                    ),
-                  ),
+                  const Text(appTitle, style: cinemaHeaderStyle),
                   IconButton(
                     icon: const Icon(Icons.close, color: cinemaBrand),
                     onPressed: () {
@@ -35,31 +42,30 @@ class NavDrawer extends StatelessWidget {
                 ],
               ),
             ),
-            const DrawerTile(title: 'Home', route: '/'),
-            const DrawerTile(title: 'Movie Listing', route: '/listing'),
+            ListTile(
+              title: const Text(
+                'Home',
+                style: TextStyle(color: cinemaFontWhite),
+              ),
+              onTap: () => _navigateTo(context, '/'),
+            ),
+            ListTile(
+              title: const Text(
+                'My Basket',
+                style: TextStyle(color: cinemaFontWhite),
+              ),
+              onTap: () => _navigateTo(context, '/basket'),
+            ),
+            ListTile(
+              title: const Text(
+                'My Settings',
+                style: TextStyle(color: cinemaFontWhite),
+              ),
+              onTap: () => _navigateTo(context, '/settings'),
+            ),
           ],
         ),
       ),
-    );
-  }
-}
-
-class DrawerTile extends StatelessWidget {
-  final String title;
-  final String? route;
-
-  const DrawerTile({super.key, required this.title, this.route});
-
-  @override
-  Widget build(BuildContext context) {
-    return ListTile(
-      title: Text(title, style: const TextStyle(color: cinemaFontWhite)),
-      onTap: () {
-        Navigator.pop(context);
-        if (route != null) {
-          Navigator.pushNamed(context, route!);
-        }
-      },
     );
   }
 }

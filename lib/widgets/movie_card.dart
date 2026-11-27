@@ -36,6 +36,7 @@ class MovieCard extends StatelessWidget {
                       Text(
                         '${movie.title} (${movie.ageRating})',
                         style: const TextStyle(
+                          color: cinemaBrand,
                           fontSize: 18,
                           fontWeight: FontWeight.bold,
                         ),
@@ -57,7 +58,10 @@ class MovieCard extends StatelessWidget {
                 Expanded(
                   child: Text(
                     movie.screeningTime,
-                    style: const TextStyle(fontWeight: FontWeight.w600),
+                    style: const TextStyle(
+                      color: cinemaFontWhite,
+                      fontSize: 14,
+                    ),
                   ),
                 ),
                 PrimaryButton(
