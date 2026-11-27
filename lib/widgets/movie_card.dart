@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:southsea_cinema/constants.dart';
 import 'package:southsea_cinema/models/movie.dart';
+import 'package:southsea_cinema/views/movie_listing.dart';
 
 class MovieCard extends StatelessWidget {
   final Movie movie;
@@ -10,6 +11,7 @@ class MovieCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Card(
+      color: cinemaSurface,
       margin: const EdgeInsets.symmetric(horizontal: 16.0, vertical: 8.0),
       child: Padding(
         padding: const EdgeInsets.all(16.0),
@@ -40,7 +42,7 @@ class MovieCard extends StatelessWidget {
                       const SizedBox(height: 8),
                       Text(
                         movie.synopsis,
-                        style: const TextStyle(color: Colors.black54),
+                        style: const TextStyle(color: Colors.white70),
                       ),
                     ],
                   ),
@@ -66,7 +68,12 @@ class MovieCard extends StatelessWidget {
                     ),
                   ),
                   onPressed: () {
-                    print('Selected movie: ${movie.title}');
+                    Navigator.push(
+                      context,
+                      MaterialPageRoute(
+                        builder: (context) => MovieListing(movie: movie),
+                      ),
+                    );
                   },
                   child: const Text('BOOK NOW'),
                 ),

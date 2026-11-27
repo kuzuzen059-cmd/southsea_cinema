@@ -4,23 +4,24 @@ class MovieRepository {
   List<Movie> getMovies() {
     return const [
       Movie(
-        id: 'dracula-1931',
-        title: 'DRACULA (1931)',
-        synopsis: 'A vampire travels to England and brings terror.',
-        ageRating: 'PG',
-        screeningTime: 'Friday 6 Nov 2026 19:30',
+        id: 'tasm-1',
+        title: 'THE AMAZING SPIDER-MAN (2012)',
+        synopsis:
+            'After Peter Parker is bitten by a genetically altered spider, he gains newfound powers and ventures out to save the city from the Lizard.',
+        ageRating: '12A',
+        screeningTime: 'Friday 20 Nov 2026 19:30',
         ticketPrice: 6.00,
-        posterImagePath: 'assets/images/dracula.jpg',
+        posterImagePath: 'assets/images/tasm.jpg',
       ),
       Movie(
-        id: 'nosferatu-1922',
-        title: 'NOSFERATU (1922)',
+        id: 'tasm-2',
+        title: 'THE AMAZING SPIDER-MAN 2 (2014)',
         synopsis:
-            'Vampire Count Orlok expresses interest in a new residence and real estate agent Hutter\'s wife.',
-        ageRating: 'PG',
-        screeningTime: 'Saturday 7 Nov 2026 20:00',
+            'When New York is put under siege by Oscorp and Electro, Spider-Man must protect the city and the people he loves.',
+        ageRating: '12A',
+        screeningTime: 'Saturday 21 Nov 2026 20:00',
         ticketPrice: 6.00,
-        posterImagePath: 'assets/images/nosferatu.jpg',
+        posterImagePath: 'assets/images/tasm2.jpg',
       ),
     ];
   }
