@@ -32,9 +32,11 @@ void main() {
       (WidgetTester tester) async {
         await tester.pumpWidget(const SouthseaCinemaApp());
 
+        // Tap the first film's BOOK NOW button and wait for navigation to finish
         await tester.tap(find.text('BOOK NOW').first);
         await tester.pumpAndSettle();
 
+        // Verify MovieListing displays the selected film's details
         expect(find.byType(MovieListing), findsOneWidget);
         expect(
           find.text('THE AMAZING SPIDER-MAN (2012) (12A)'),
@@ -42,17 +44,19 @@ void main() {
         );
         expect(find.text('Tickets (£6.00 each)'), findsOneWidget);
 
+        // Select 2 tickets from the dropdown
         await tester.tap(find.byType(DropdownMenu<int>));
         await tester.pumpAndSettle();
         await tester.tap(find.text('2').last);
         await tester.pumpAndSettle();
 
+        // Scroll Add to order into the 800x600 test viewport and tap it
         await tester.ensureVisible(find.text('Add to order'));
         await tester.pumpAndSettle();
-
         await tester.tap(find.text('Add to order'));
         await tester.pump();
 
+        // Verify booking feedback updates on screen
         expect(find.text('Added 2 tickets to the order'), findsOneWidget);
       },
     );
