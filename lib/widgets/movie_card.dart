@@ -1,3 +1,4 @@
+import 'package:southsea_cinema/widgets/primary_button.dart';
 import 'package:flutter/material.dart';
 import 'package:southsea_cinema/constants.dart';
 import 'package:southsea_cinema/models/movie.dart';
@@ -59,14 +60,8 @@ class MovieCard extends StatelessWidget {
                     style: const TextStyle(fontWeight: FontWeight.w600),
                   ),
                 ),
-                ElevatedButton(
-                  style: ElevatedButton.styleFrom(
-                    backgroundColor: cinemaBrand,
-                    foregroundColor: Colors.white,
-                    shape: const RoundedRectangleBorder(
-                      borderRadius: BorderRadius.zero,
-                    ),
-                  ),
+                PrimaryButton(
+                  label: 'BOOK NOW',
                   onPressed: () {
                     Navigator.push(
                       context,
@@ -75,7 +70,6 @@ class MovieCard extends StatelessWidget {
                       ),
                     );
                   },
-                  child: const Text('BOOK NOW'),
                 ),
               ],
             ),
