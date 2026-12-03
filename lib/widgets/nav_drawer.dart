@@ -32,7 +32,9 @@ class NavDrawer extends StatelessWidget {
               child: Row(
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [
-                  const Text(appTitle, style: cinemaHeaderStyle),
+                  const Expanded(
+                    child: Text(appTitle, style: cinemaHeaderStyle),
+                  ),
                   IconButton(
                     icon: const Icon(Icons.close, color: cinemaBrand),
                     onPressed: () {

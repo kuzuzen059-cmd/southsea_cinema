@@ -24,7 +24,7 @@ void main() {
 
       expect(find.byType(BasketView), findsOneWidget);
 
-      // Open drawer on BasketView (.last targets the topmost route) and tap My Settings
+      // Open drawer on BasketView and tap My Settings
       await tester.tap(find.byIcon(Icons.menu).last);
       await tester.pumpAndSettle();
 
