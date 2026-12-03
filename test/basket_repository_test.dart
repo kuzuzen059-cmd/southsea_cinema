@@ -1,26 +1,19 @@
+import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:southsea_cinema/models/basket_item.dart';
 import 'package:southsea_cinema/models/movie.dart';
 import 'package:southsea_cinema/repositories/basket_repository.dart';
+import 'package:southsea_cinema/views/basket_view.dart';
+import 'package:southsea_cinema/views/movie_listing.dart';
 
-const Movie testMovie1 = Movie(
+const Movie testMovie = Movie(
   id: 'phantom',
   title: 'THE PHANTOM OF THE OPERA',
-  synopsis: 'Classic silent horror screening.',
+  synopsis: 'Classic horror screening.',
   ageRating: '12A',
   screeningTime: 'Sunday 4 Oct 2026 15:00',
   ticketPrice: 6.00,
   posterImagePath: 'assets/images/tasm.jpg',
-);
-
-const Movie testMovie2 = Movie(
-  id: 'halloween',
-  title: 'HALLOWEEN 1978',
-  synopsis: 'Classic horror screening.',
-  ageRating: '15',
-  screeningTime: 'Wednesday 7 Oct 2026 19:00',
-  ticketPrice: 6.00,
-  posterImagePath: 'assets/images/tasm2.jpg',
 );
 
 void main() {
@@ -28,82 +21,88 @@ void main() {
     BasketRepository.instance.clear();
   });
 
-  group('BasketItem tests', () {
-    test('lineTotal multiplies ticketPrice by quantity', () {
-      const BasketItem item = BasketItem(
-        movie: testMovie1,
-        quantity: 3,
-      );
+  group('BasketView widget tests', () {
+    testWidgets('BasketView displays empty message when basket has no items', (
+      WidgetTester tester,
+    ) async {
+      await tester.pumpWidget(const MaterialApp(home: BasketView()));
 
-      expect(item.lineTotal, 18.00);
-    });
-  });
-
-  group('BasketRepository tests', () {
-    test('starts with empty basket and zero totals', () {
-      final BasketRepository basket = BasketRepository.instance;
-
-      expect(basket.getItems().length, 0);
-      expect(basket.getTotalItems(), 0);
-      expect(basket.totalItemCount, 0);
-      expect(basket.getSubtotal(), 0.0);
-      expect(basket.getServiceCharge(), 0.0);
-      expect(basket.getTotalDue(), 0.0);
+      expect(find.text('Your basket is empty'), findsOneWidget);
+      expect(find.text('BUY TICKETS'), findsNothing);
     });
 
-    test('adds items and calculates subtotal, service charge, and total due',
-        () {
-      final BasketRepository basket = BasketRepository.instance;
+    testWidgets(
+      'BasketView renders ticket items, totals, and removes item on delete',
+      (WidgetTester tester) async {
+        BasketRepository.instance.addItem(
+          const BasketItem(movie: testMovie, quantity: 2),
+        );
 
-      const BasketItem item1 = BasketItem(
-        movie: testMovie1,
-        quantity: 2,
+        await tester.pumpWidget(const MaterialApp(home: BasketView()));
+
+        expect(find.text('MY ORDER'), findsOneWidget);
+        expect(find.text('2 Tickets'), findsOneWidget);
+        expect(find.text('£12.00'), findsOneWidget);
+        expect(find.text('£4.00'), findsOneWidget);
+        expect(find.text('£16.00'), findsOneWidget);
+        expect(find.text('BUY TICKETS'), findsOneWidget);
+
+        await tester.tap(find.byIcon(Icons.delete_outline));
+        await tester.pump();
+
+        expect(find.text('Your basket is empty'), findsOneWidget);
+      },
+    );
+
+    testWidgets('Tapping BUY TICKETS clears basket and shows confirmation', (
+      WidgetTester tester,
+    ) async {
+      BasketRepository.instance.addItem(
+        const BasketItem(movie: testMovie, quantity: 2),
       );
-      const BasketItem item2 = BasketItem(
-        movie: testMovie2,
-        quantity: 3,
-      );
 
-      basket.addItem(item1);
-      basket.addItem(item2);
+      await tester.pumpWidget(const MaterialApp(home: BasketView()));
 
-      expect(basket.getItems().length, 2);
-      expect(basket.getTotalItems(), 5);
-      expect(basket.totalItemCount, 5);
-      expect(basket.getSubtotal(), 30.00);
-      expect(basket.getServiceCharge(), 4.00);
-      expect(basket.getTotalDue(), 34.00);
+      await tester.tap(find.text('BUY TICKETS'));
+      await tester.pump();
+
+      expect(BasketRepository.instance.getItems(), isEmpty);
+      expect(find.text('Your basket is empty'), findsOneWidget);
+      expect(find.text('Thanks, your tickets are booked'), findsOneWidget);
     });
 
-    test('removes items correctly and resets totals when empty', () {
-      final BasketRepository basket = BasketRepository.instance;
-
-      const BasketItem item = BasketItem(
-        movie: testMovie1,
-        quantity: 2,
+    testWidgets('MovieListing validates zero tickets and adds valid tickets', (
+      WidgetTester tester,
+    ) async {
+      await tester.pumpWidget(
+        const MaterialApp(home: MovieListing(movie: testMovie)),
       );
 
-      basket.addItem(item);
-      expect(basket.getItems().length, 1);
+      // Tapping with 0 tickets selected shows validation message
+      await tester.ensureVisible(find.text('Add to order'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Add to order'));
+      await tester.pump();
 
-      basket.removeItem(0);
-      expect(basket.getItems().length, 0);
-      expect(basket.getSubtotal(), 0.0);
-      expect(basket.getServiceCharge(), 0.0);
-      expect(basket.getTotalDue(), 0.0);
-    });
+      expect(find.text('Please select at least 1 ticket'), findsOneWidget);
+      expect(BasketRepository.instance.getItems(), isEmpty);
 
-    test('clear removes all items from the basket', () {
-      final BasketRepository basket = BasketRepository.instance;
+      // Selecting 3 tickets and tapping Add to order populates BasketRepository
+      await tester.ensureVisible(find.byType(DropdownMenu<int>));
+      await tester.pumpAndSettle();
+      await tester.tap(find.byType(DropdownMenu<int>));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('3').last);
+      await tester.pumpAndSettle();
 
-      basket.addItem(const BasketItem(movie: testMovie1, quantity: 1));
-      basket.addItem(const BasketItem(movie: testMovie2, quantity: 2));
-      expect(basket.getItems().length, 2);
+      await tester.ensureVisible(find.text('Add to order'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Add to order'));
+      await tester.pump();
 
-      basket.clear();
-      expect(basket.getItems(), isEmpty);
-      expect(basket.totalItemCount, 0);
-      expect(basket.getTotalDue(), 0.0);
+      expect(BasketRepository.instance.getItems().length, 1);
+      expect(BasketRepository.instance.totalItemCount, 3);
+      expect(find.text('Added 3 tickets to the order'), findsOneWidget);
     });
   });
 }

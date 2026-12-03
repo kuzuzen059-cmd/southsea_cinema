@@ -1,6 +1,9 @@
 import 'package:flutter/material.dart';
+
 import 'package:southsea_cinema/constants.dart';
+import 'package:southsea_cinema/models/basket_item.dart';
 import 'package:southsea_cinema/models/movie.dart';
+import 'package:southsea_cinema/repositories/basket_repository.dart';
 import 'package:southsea_cinema/widgets/nav_drawer.dart';
 
 class MovieListing extends StatefulWidget {
@@ -114,10 +117,21 @@ class _MovieListingState extends State<MovieListing> {
                   ),
                 ),
                 onPressed: () {
-                  setState(() {
-                    _bookingMessage =
-                        'Added $_ticketQuantity tickets to the order';
-                  });
+                  if (_ticketQuantity > 0) {
+                    final BasketItem item = BasketItem(
+                      movie: widget.movie,
+                      quantity: _ticketQuantity,
+                    );
+                    BasketRepository.instance.addItem(item);
+                    setState(() {
+                      _bookingMessage =
+                          'Added $_ticketQuantity ${_ticketQuantity == 1 ? 'ticket' : 'tickets'} to the order';
+                    });
+                  } else {
+                    setState(() {
+                      _bookingMessage = 'Please select at least 1 ticket';
+                    });
+                  }
                 },
                 child: const Text('Add to order'),
               ),
