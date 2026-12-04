@@ -1,24 +1,37 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:southsea_cinema/main.dart';
+import 'package:shared_preferences_platform_interface/in_memory_shared_preferences_async.dart';
+import 'package:shared_preferences_platform_interface/shared_preferences_async_platform_interface.dart';
 import 'package:southsea_cinema/views/basket_view.dart';
 import 'package:southsea_cinema/views/settings_view.dart';
+import 'package:southsea_cinema/widgets/nav_drawer.dart';
 
 void main() {
+  setUp(() {
+    SharedPreferencesAsyncPlatform.instance =
+        InMemorySharedPreferencesAsync.empty();
+  });
+
   group('NavDrawer navigation tests', () {
     testWidgets('NavDrawer navigates to My Basket and My Settings', (
       WidgetTester tester,
     ) async {
-      await tester.pumpWidget(const SouthseaCinemaApp());
-
-      // Wait briefly to prevent timeout when running the test in isolation
-      await tester.runAsync(
-        () => Future<void>.delayed(const Duration(milliseconds: 50)),
+      await tester.pumpWidget(
+        MaterialApp(
+          initialRoute: '/',
+          routes: <String, WidgetBuilder>{
+            '/': (BuildContext context) => Scaffold(
+                  appBar: AppBar(title: const Text('Southsea Cinema')),
+                  drawer: const NavDrawer(),
+                  body: const SizedBox.shrink(),
+                ),
+            '/basket': (BuildContext context) => const BasketView(),
+            '/settings': (BuildContext context) => const SettingsView(),
+          },
+        ),
       );
 
-      await tester.pumpAndSettle();
-
-      // Open drawer on HomeView and tap My Basket
+      // Open drawer on Home route and tap My Basket
       await tester.tap(find.byIcon(Icons.menu));
       await tester.pumpAndSettle();
 

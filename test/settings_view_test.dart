@@ -1,14 +1,22 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:shared_preferences_platform_interface/in_memory_shared_preferences_async.dart';
+import 'package:shared_preferences_platform_interface/shared_preferences_async_platform_interface.dart';
 import 'package:southsea_cinema/views/settings_view.dart';
 
 void main() {
+  setUp(() {
+    SharedPreferencesAsyncPlatform.instance =
+        InMemorySharedPreferencesAsync.empty();
+  });
+
   group('SettingsView widget tests', () {
     testWidgets(
         'SettingsView displays profile form fields, switch, and buttons', (
       WidgetTester tester,
     ) async {
       await tester.pumpWidget(const MaterialApp(home: SettingsView()));
+      await tester.pumpAndSettle();
 
       expect(find.text('My Settings'), findsOneWidget);
       expect(find.byType(TextField), findsNWidgets(3));
@@ -22,6 +30,7 @@ void main() {
       WidgetTester tester,
     ) async {
       await tester.pumpWidget(const MaterialApp(home: SettingsView()));
+      await tester.pumpAndSettle();
 
       final Finder addressField = find.byType(TextField).at(0);
       final Finder emailField = find.byType(TextField).at(1);
@@ -46,7 +55,7 @@ void main() {
       await tester.ensureVisible(find.text('SAVE SETTINGS'));
       await tester.pumpAndSettle();
       await tester.tap(find.text('SAVE SETTINGS'));
-      await tester.pump();
+      await tester.pumpAndSettle();
 
       expect(find.text('Settings saved for Patron #1234'), findsOneWidget);
     });
@@ -55,6 +64,7 @@ void main() {
       WidgetTester tester,
     ) async {
       await tester.pumpWidget(const MaterialApp(home: SettingsView()));
+      await tester.pumpAndSettle();
 
       await tester.enterText(find.byType(TextField).at(1), 'alex@example.com');
 

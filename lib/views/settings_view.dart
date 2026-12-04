@@ -1,11 +1,19 @@
 import 'package:flutter/material.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 import 'package:southsea_cinema/constants.dart';
 import 'package:southsea_cinema/models/user_settings.dart';
 import 'package:southsea_cinema/widgets/nav_drawer.dart';
 import 'package:southsea_cinema/widgets/primary_button.dart';
 
 class SettingsView extends StatefulWidget {
-  const SettingsView({super.key});
+  static const String addressKey = 'settings_address';
+  static const String emailKey = 'settings_email';
+  static const String patronNumberKey = 'settings_patron_number';
+  static const String receiveNewsKey = 'settings_receive_news';
+
+  final SharedPreferencesAsync? preferences;
+
+  const SettingsView({super.key, this.preferences});
 
   @override
   State<SettingsView> createState() {
@@ -14,6 +22,7 @@ class SettingsView extends StatefulWidget {
 }
 
 class _SettingsViewState extends State<SettingsView> {
+  late final SharedPreferencesAsync _prefs;
   late TextEditingController _addressController;
   late TextEditingController _emailController;
   late TextEditingController _patronNumberController;
@@ -24,9 +33,38 @@ class _SettingsViewState extends State<SettingsView> {
   @override
   void initState() {
     super.initState();
+    _prefs = widget.preferences ?? SharedPreferencesAsync();
     _addressController = TextEditingController();
     _emailController = TextEditingController();
     _patronNumberController = TextEditingController();
+    _loadSettings();
+  }
+
+  Future<void> _loadSettings() async {
+    final String? savedAddress = await _prefs.getString(
+      SettingsView.addressKey,
+    );
+    final String? savedEmail = await _prefs.getString(
+      SettingsView.emailKey,
+    );
+    final String? savedPatronNumber = await _prefs.getString(
+      SettingsView.patronNumberKey,
+    );
+    final bool? savedReceiveNews = await _prefs.getBool(
+      SettingsView.receiveNewsKey,
+    );
+
+    if (!mounted) {
+      return;
+    }
+
+    _addressController.text = savedAddress ?? '';
+    _emailController.text = savedEmail ?? '';
+    _patronNumberController.text = savedPatronNumber ?? '';
+
+    setState(() {
+      _receiveNews = savedReceiveNews ?? false;
+    });
   }
 
   @override
@@ -37,13 +75,22 @@ class _SettingsViewState extends State<SettingsView> {
     super.dispose();
   }
 
-  void _saveSettings() {
+  Future<void> _saveSettings() async {
     final UserSettings settings = UserSettings(
       address: _addressController.text.trim(),
       email: _emailController.text.trim(),
       patronNumber: _patronNumberController.text.trim(),
       receiveNews: _receiveNews,
     );
+
+    await _prefs.setString(SettingsView.addressKey, settings.address);
+    await _prefs.setString(SettingsView.emailKey, settings.email);
+    await _prefs.setString(SettingsView.patronNumberKey, settings.patronNumber);
+    await _prefs.setBool(SettingsView.receiveNewsKey, settings.receiveNews);
+
+    if (!mounted) {
+      return;
+    }
 
     final String identifier = settings.patronNumber.isNotEmpty
         ? 'Patron #${settings.patronNumber}'
