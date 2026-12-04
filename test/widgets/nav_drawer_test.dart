@@ -11,6 +11,13 @@ void main() {
     ) async {
       await tester.pumpWidget(const SouthseaCinemaApp());
 
+      // Wait briefly to prevent timeout when running the test in isolation
+      await tester.runAsync(
+        () => Future<void>.delayed(const Duration(milliseconds: 50)),
+      );
+
+      await tester.pumpAndSettle();
+
       // Open drawer on HomeView and tap My Basket
       await tester.tap(find.byIcon(Icons.menu));
       await tester.pumpAndSettle();
